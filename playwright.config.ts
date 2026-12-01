@@ -6,7 +6,7 @@ const envPath = path.resolve(__dirname, '.env');
 
 
 export default defineConfig({
-    testDir: './tests',
+    testDir: './src/tests',
     fullyParallel: true,
     retries: 2,
     workers: 1,

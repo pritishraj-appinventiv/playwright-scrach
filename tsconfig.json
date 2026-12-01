@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["playwright.config.ts", "tests/**/*.ts", "scripts/**/*.ts", "mobile/**/*.ts"]
+  "include": ["playwright.config.ts", "src/tests/**/*.ts", "scripts/**/*.ts", "mobile/**/*.ts"]
 }
