@@ -7,6 +7,7 @@ export class LoginPage {
     private readonly usernameInput: Locator;
     private readonly passwordInput: Locator;
     private readonly loginButton: Locator;
+    private readonly errorMessage: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -14,6 +15,7 @@ export class LoginPage {
         this.usernameInput = page.locator('#user-name');
         this.passwordInput = page.locator('#password');
         this.loginButton = page.locator('#login-button');
+        this.errorMessage = page.locator('[data-test="error"]');
     }
 
     async navigate() {
@@ -37,6 +39,10 @@ export class LoginPage {
         await this.fillUsername(username);
         await this.fillPassword(password);
         await this.clickLoginButton();
+    }
+
+    async getErrorMessage() {
+        return await this.errorMessage.textContent();
     }
 
     async verifyLoginPageLogo() {

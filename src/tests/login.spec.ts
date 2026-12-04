@@ -1,12 +1,35 @@
-import {test, expect} from '@playwright/test';
+import { test, expect } from '../fixtures/fixtures';
 
-import { LoginPage } from '../pages/LoginPage';
+test('Login test', async ({ loginModule, inventoryPage }) => {
+    await loginModule.loginAsStandardUser();
 
-test('Login test', async ({page}) => {
+    expect(await inventoryPage.getInventoryPageTitle()).toBe('Products');
+});
 
-    const loginPage = new LoginPage(page);
+test('Login with wrong password shows error', async ({ loginPage }) => {
     await loginPage.navigate();
-    await loginPage.login(process.env.WEBPAGE_USERNAME ?? "standard_user", process.env.WEBPAGE_PASSWORD ?? "secret_sauce");
+    await loginPage.login('standard_user', 'wrong_password');
 
-    await expect(page.locator('.title')).toHaveText('Products');
+    expect(await loginPage.getErrorMessage()).toContain('Username and password do not match');
+});
+
+test('Locked out user cannot login', async ({ loginPage }) => {
+    await loginPage.navigate();
+    await loginPage.login('locked_out_user', 'secret_sauce');
+
+    expect(await loginPage.getErrorMessage()).toContain('Sorry, this user has been locked out');
+});
+
+test('Login with empty username shows error', async ({ loginPage }) => {
+    await loginPage.navigate();
+    await loginPage.login('', 'secret_sauce');
+
+    expect(await loginPage.getErrorMessage()).toContain('Username is required');
+});
+
+test('Login with empty password shows error', async ({ loginPage }) => {
+    await loginPage.navigate();
+    await loginPage.login('standard_user', '');
+
+    expect(await loginPage.getErrorMessage()).toContain('Password is required');
 });

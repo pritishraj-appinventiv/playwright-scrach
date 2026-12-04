@@ -1,16 +1,22 @@
-import {test, expect} from '@playwright/test';
-import { LoginModule } from '../modules/LoginModule';
-import { CartModule } from '../modules/CartModule';
-import { InventoryPage } from '../pages/InventoryPage';
+import { test, expect } from '../fixtures/fixtures';
 
-
-test.beforeEach(async ({page}) => {
-    const inventoryPage = await new LoginModule(page).loginAsStandardUser();
+test.beforeEach(async ({ loginModule, inventoryPage }) => {
+    await loginModule.loginAsStandardUser();
     expect(await inventoryPage.getInventoryPageTitle()).toBe('Products');
 });
 
-test('Add to cart test', async ({page}) => {
+test('Add to cart test', async ({ cartModule, inventoryPage }) => {
     const productNameToBuy = ['Sauce Labs Backpack', 'Sauce Labs Bike Light', 'Sauce Labs Bolt T-Shirt'];
-    await new CartModule(page).addProductsToCart(productNameToBuy);
-    expect(await new InventoryPage(page).verifyCartBadgeCount(productNameToBuy.length)).toBe(true);
+
+    await cartModule.addProductsToCart(productNameToBuy);
+
+    expect(await inventoryPage.verifyCartBadgeCount(productNameToBuy.length)).toBe(true);
+});
+
+test('Remove product from cart', async ({ cartModule, inventoryPage }) => {
+    await cartModule.addProductsToCart(['Sauce Labs Backpack', 'Sauce Labs Bike Light']);
+
+    await inventoryPage.removeProductFromCart('Sauce Labs Backpack');
+
+    expect(await inventoryPage.verifyCartBadgeCount(1)).toBe(true);
 });
